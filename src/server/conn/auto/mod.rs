@@ -1033,6 +1033,20 @@ impl<E> Http2Builder<'_, E> {
         self
     }
 
+    /// Sets the header table size.
+    ///
+    /// This setting informs the peer of the maximum size of the header compression
+    /// table used to encode header blocks, in octets. The encoder may select any value
+    /// equal to or less than the header table size specified by the sender.
+    ///
+    /// Passing `None` will do nothing.
+    ///
+    /// If not set, the `h2` crate's default of 4,096 applies.
+    pub fn header_table_size(&mut self, size: impl Into<Option<u32>>) -> &mut Self {
+        self.inner.http2.header_table_size(size);
+        self
+    }
+
     /// Set the timer used in background tasks.
     pub fn timer<M>(&mut self, timer: M) -> &mut Self
     where
@@ -1125,6 +1139,7 @@ mod tests {
 
         builder.http1().keep_alive(true);
         builder.http2().keep_alive_interval(None);
+        builder.http2().header_table_size(4096);
         // builder.serve_connection(io, service);
     }
 
