@@ -1047,6 +1047,49 @@ impl<E> Http2Builder<'_, E> {
         self
     }
 
+    /// Sets the connection-level budget for the memory overhead of received
+    /// small DATA frames.
+    ///
+    /// Passing `None` leaves the budget to the `h2` crate, which derives it
+    /// from the connection window.
+    ///
+    /// See [`hyper::server::conn::http2::Builder::data_frame_budget`].
+    pub fn data_frame_budget(&mut self, budget: impl Into<Option<usize>>) -> &mut Self {
+        self.inner.http2.data_frame_budget(budget);
+        self
+    }
+
+    /// Sets the maximum number of empty DATA frames without `END_STREAM` the
+    /// peer may send over the lifetime of the connection.
+    ///
+    /// Passing `None` leaves the limit to the `h2` crate.
+    ///
+    /// See [`hyper::server::conn::http2::Builder::max_empty_data_frames`].
+    pub fn max_empty_data_frames(&mut self, max: impl Into<Option<usize>>) -> &mut Self {
+        self.inner.http2.max_empty_data_frames(max);
+        self
+    }
+
+    /// Sets the maximum number of HTTP2 concurrent locally reset streams.
+    ///
+    /// The default value is determined by the `h2` crate.
+    ///
+    /// See [`hyper::server::conn::http2::Builder::max_concurrent_reset_streams`].
+    pub fn max_concurrent_reset_streams(&mut self, max: usize) -> &mut Self {
+        self.inner.http2.max_concurrent_reset_streams(max);
+        self
+    }
+
+    /// Sets the duration to remember locally reset streams.
+    ///
+    /// The default value is determined by the `h2` crate.
+    ///
+    /// See [`hyper::server::conn::http2::Builder::reset_stream_duration`].
+    pub fn reset_stream_duration(&mut self, dur: Duration) -> &mut Self {
+        self.inner.http2.reset_stream_duration(dur);
+        self
+    }
+
     /// Set the timer used in background tasks.
     pub fn timer<M>(&mut self, timer: M) -> &mut Self
     where
@@ -1140,6 +1183,12 @@ mod tests {
         builder.http1().keep_alive(true);
         builder.http2().keep_alive_interval(None);
         builder.http2().header_table_size(4096);
+        builder
+            .http2()
+            .data_frame_budget(512)
+            .max_empty_data_frames(3)
+            .max_concurrent_reset_streams(50)
+            .reset_stream_duration(std::time::Duration::from_secs(1));
         // builder.serve_connection(io, service);
     }
 

@@ -121,3 +121,8 @@ required-features = ["tokio", "server-graceful", "server-auto"]
 [[example]]
 name = "single_threaded_server"
 required-features = ["server", "http1", "http2", "tokio"]
+
+[patch.crates-io]
+# The HTTP/2 builder options this branch forwards, from the nervix-io integration branches.
+hyper = { git = "https://github.com/nervix-io/hyper.git", rev = "961ed5ac5157371b00cc9925791b0a5cf4f833c3" }
+h2 = { git = "https://github.com/nervix-io/h2.git", rev = "4c8ed4cc9bf514554fac95831c2e1f7683628c81" }
